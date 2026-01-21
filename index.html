@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loan Product Journey Platform</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="logo">
+          <span class="logo-mark">LJP</span>
+          <div>
+            <strong>Loan Journey</strong>
+            <span class="muted">Platform</span>
+          </div>
+        </div>
+
+        <div class="role-switcher">
+          <label for="roleSelect">Role switcher</label>
+          <select id="roleSelect">
+            <option value="Super Admin">Super Admin</option>
+            <option value="RM">RM (Relationship Manager)</option>
+            <option value="Employer">Employer</option>
+            <option value="Employee">Employee</option>
+          </select>
+        </div>
+
+        <nav class="nav">
+          <a href="#overview">Overview</a>
+          <a href="#apis">APIs</a>
+          <a href="#journeys">Journeys</a>
+          <a href="#journey-builder">Journey builder</a>
+          <a href="#products">Products</a>
+          <a href="#rm-onboarding">RM onboarding</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p class="muted">Data is stored locally in this browser.</p>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <h1>Loan product journey platform</h1>
+            <p class="muted">
+              Active role: <span id="activeRole">Super Admin</span>
+            </p>
+          </div>
+          <div class="topbar-actions">
+            <span class="pill">Today: <span id="todayDate"></span></span>
+          </div>
+        </header>
+
+        <section id="overview" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Dashboard overview</h2>
+              <p class="muted">
+                Track key configuration counts across the platform.
+              </p>
+            </div>
+          </div>
+          <div class="card-grid">
+            <div class="card">
+              <h3>APIs</h3>
+              <p class="stat" id="apiCount">0</p>
+              <p class="muted">Configured endpoints</p>
+            </div>
+            <div class="card">
+              <h3>Journeys</h3>
+              <p class="stat" id="journeyCount">0</p>
+              <p class="muted">Active journeys</p>
+            </div>
+            <div class="card">
+              <h3>Products</h3>
+              <p class="stat" id="productCount">0</p>
+              <p class="muted">Product tiles</p>
+            </div>
+            <div class="card">
+              <h3>RMs</h3>
+              <p class="stat" id="rmCount">0</p>
+              <p class="muted">Onboarded managers</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="apis" class="section">
+          <div class="section-header">
+            <div>
+              <h2>APIs</h2>
+              <p class="muted">
+                Add, edit, enable, or disable APIs for journey use.
+              </p>
+            </div>
+            <button class="primary" id="addApiBtn" type="button">
+              Add API
+            </button>
+          </div>
+
+          <div class="panel">
+            <form id="apiForm" class="form-grid">
+              <input type="hidden" id="apiId" />
+              <div class="field">
+                <label for="apiName">API name</label>
+                <input
+                  id="apiName"
+                  placeholder="Credit eligibility API"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="apiMethod">HTTP method</label>
+                <select id="apiMethod">
+                  <option value="POST">POST</option>
+                  <option value="GET">GET</option>
+                  <option value="PUT">PUT</option>
+                  <option value="PATCH">PATCH</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="apiEndpoint">Endpoint</label>
+                <input
+                  id="apiEndpoint"
+                  placeholder="https://api.company.com/v1/eligibility"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="apiToken">API token</label>
+                <input
+                  id="apiToken"
+                  placeholder="sk_test_12345"
+                  required
+                />
+              </div>
+              <div class="field full">
+                <label for="apiCurl">cURL</label>
+                <textarea
+                  id="apiCurl"
+                  rows="3"
+                  placeholder="curl -X POST https://api.company.com/v1/eligibility -H 'Authorization: Bearer sk_test_12345'"
+                  required
+                ></textarea>
+              </div>
+              <div class="field full">
+                <label for="apiDescription">Notes</label>
+                <textarea
+                  id="apiDescription"
+                  rows="2"
+                  placeholder="Short description, sample payloads, or dependencies."
+                ></textarea>
+              </div>
+              <div class="field inline">
+                <label class="checkbox">
+                  <input id="apiEnabled" type="checkbox" checked />
+                  <span>Enable API</span>
+                </label>
+              </div>
+              <div class="actions">
+                <button class="primary" type="submit">Save API</button>
+                <button class="secondary" type="button" id="resetApiBtn">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>API list</h3>
+            <div id="apiList" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="journeys" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Journeys</h2>
+              <p class="muted">
+                View active journeys and launch the builder.
+              </p>
+            </div>
+            <button class="primary" id="createJourneyBtn" type="button">
+              Create journey
+            </button>
+          </div>
+
+          <div class="panel">
+            <div id="journeyList" class="card-grid"></div>
+          </div>
+        </section>
+
+        <section id="journey-builder" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Journey builder</h2>
+              <p class="muted">
+                Create steps, add components, and save journeys.
+              </p>
+            </div>
+            <button class="secondary" id="addComponentBtn" type="button">
+              Add component
+            </button>
+          </div>
+
+          <div class="panel">
+            <form id="journeyForm" class="form-grid">
+              <input type="hidden" id="journeyId" />
+              <div class="field">
+                <label for="journeyName">Journey name</label>
+                <input
+                  id="journeyName"
+                  placeholder="Salary advance onboarding"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="journeyStatus">Status</label>
+                <select id="journeyStatus">
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="journeyDescription">Journey description</label>
+                <textarea
+                  id="journeyDescription"
+                  rows="2"
+                  placeholder="Explain who the journey is for and key checkpoints."
+                ></textarea>
+              </div>
+              <div class="field">
+                <label for="journeyCtaText">Journey CTA text</label>
+                <select id="journeyCtaText">
+                  <option value="Start now">Start now</option>
+                  <option value="Get now">Get now</option>
+                  <option value="Save now">Save now</option>
+                  <option value="Apply">Apply</option>
+                  <option value="Continue">Continue</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="journeyCtaColor">CTA color</label>
+                <input id="journeyCtaColor" type="color" value="#2563eb" />
+              </div>
+              <div class="field">
+                <label for="journeyCtaIcon">CTA icon</label>
+                <select id="journeyCtaIcon">
+                  <option value="None">None</option>
+                  <option value="Arrow">Arrow</option>
+                  <option value="Check">Check</option>
+                  <option value="Bolt">Bolt</option>
+                  <option value="Star">Star</option>
+                </select>
+              </div>
+              <div class="actions">
+                <button class="primary" type="button" id="saveJourneyBtn">
+                  Save journey
+                </button>
+                <button class="secondary" type="button" id="resetJourneyBtn">
+                  Reset builder
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Components</h3>
+            <p class="muted">
+              Drag the handle to line components in steps.
+            </p>
+            <ul id="componentList" class="sortable-list"></ul>
+          </div>
+
+          <div class="panel">
+            <h3 id="componentFormTitle">Add component</h3>
+            <form id="componentForm" class="form-grid">
+              <input type="hidden" id="componentId" />
+              <div class="field full">
+                <label for="componentHeading">Component heading</label>
+                <input
+                  id="componentHeading"
+                  placeholder="Verify employee details"
+                  required
+                />
+              </div>
+              <div class="field full">
+                <label for="componentSubheading">Component subheading</label>
+                <input
+                  id="componentSubheading"
+                  placeholder="Add context for this step"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="componentType">Component type</label>
+                <select id="componentType">
+                  <option value="api">API</option>
+                  <option value="input">Input field</option>
+                  <option value="document">Document upload</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="componentStep">Step label</label>
+                <input
+                  id="componentStep"
+                  placeholder="Optional step label"
+                />
+              </div>
+
+              <div id="inputFieldConfig" class="config-block full">
+                <h4>Input field settings</h4>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="inputFieldType">Field type</label>
+                    <select id="inputFieldType">
+                      <option value="char">Char</option>
+                      <option value="string">String</option>
+                      <option value="numeric">Numeric</option>
+                      <option value="paragraph">Paragraph</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="inputPlaceholder">Input placeholder</label>
+                    <input
+                      id="inputPlaceholder"
+                      placeholder="Enter employee ID"
+                    />
+                  </div>
+                </div>
+
+                <div id="textValidationFields" class="form-grid">
+                  <div class="field">
+                    <label for="minChars">Min characters</label>
+                    <input
+                      id="minChars"
+                      type="number"
+                      placeholder="2"
+                      min="0"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="minCharsError">Min chars error message</label>
+                    <input
+                      id="minCharsError"
+                      placeholder="Minimum 2 characters required"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="maxChars">Max characters</label>
+                    <input
+                      id="maxChars"
+                      type="number"
+                      placeholder="12"
+                      min="0"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="maxCharsError">Max chars error message</label>
+                    <input
+                      id="maxCharsError"
+                      placeholder="Maximum 12 characters allowed"
+                    />
+                  </div>
+                </div>
+
+                <div id="numericValidationFields" class="form-grid">
+                  <div class="field">
+                    <label for="minValue">Cannot be lesser than</label>
+                    <input
+                      id="minValue"
+                      type="number"
+                      placeholder="0"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="minValueError">Min value error message</label>
+                    <input
+                      id="minValueError"
+                      placeholder="Value must be at least 0"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="maxValue">Cannot be greater than</label>
+                    <input
+                      id="maxValue"
+                      type="number"
+                      placeholder="50000"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="maxValueError">Max value error message</label>
+                    <input
+                      id="maxValueError"
+                      placeholder="Value must be 50000 or less"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="equalValue">Must be equal to</label>
+                    <input
+                      id="equalValue"
+                      type="number"
+                      placeholder="25000"
+                    />
+                  </div>
+                  <div class="field">
+                    <label for="equalValueError">Equal value error message</label>
+                    <input
+                      id="equalValueError"
+                      placeholder="Value must be exactly 25000"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div id="documentConfig" class="config-block full">
+                <h4>Document upload settings</h4>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="documentFileTypes">Allowed file types</label>
+                    <select id="documentFileTypes" multiple>
+                      <option value="pdf">PDF</option>
+                      <option value="png">PNG</option>
+                      <option value="jpg">JPG</option>
+                      <option value="jpeg">JPEG</option>
+                      <option value="doc">DOC</option>
+                      <option value="docx">DOCX</option>
+                    </select>
+                    <p class="helper">Hold Ctrl or Cmd to multi-select.</p>
+                  </div>
+                  <div class="field">
+                    <label for="documentMaxSize">Max size (MB)</label>
+                    <input
+                      id="documentMaxSize"
+                      type="number"
+                      placeholder="5"
+                      min="1"
+                    />
+                  </div>
+                  <div class="field full">
+                    <label for="documentInstructions">Instructions (optional)</label>
+                    <textarea
+                      id="documentInstructions"
+                      rows="2"
+                      placeholder="Upload clear scanned copies of your ID."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div id="apiConfig" class="config-block full">
+                <h4>API settings</h4>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="componentApiSelect">Select API</label>
+                    <select id="componentApiSelect"></select>
+                  </div>
+                  <div class="field">
+                    <label for="componentInputSelect">Select input component</label>
+                    <select id="componentInputSelect"></select>
+                  </div>
+                  <div class="field">
+                    <label for="apiSuccessCodes">Success criteria</label>
+                    <select id="apiSuccessCodes" multiple>
+                      <option value="200">200</option>
+                      <option value="201">201</option>
+                      <option value="202">202</option>
+                      <option value="204">204</option>
+                      <option value="400">400</option>
+                      <option value="401">401</option>
+                      <option value="403">403</option>
+                      <option value="404">404</option>
+                      <option value="422">422</option>
+                      <option value="500">500</option>
+                    </select>
+                    <p class="helper">Hold Ctrl or Cmd to multi-select.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="config-block full">
+                <h4>Component CTA</h4>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="componentCtaText">CTA text</label>
+                    <select id="componentCtaText">
+                      <option value="Start now">Start now</option>
+                      <option value="Get now">Get now</option>
+                      <option value="Save now">Save now</option>
+                      <option value="Apply">Apply</option>
+                      <option value="Continue">Continue</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="componentCtaColor">CTA color</label>
+                    <input id="componentCtaColor" type="color" value="#1d4ed8" />
+                  </div>
+                  <div class="field">
+                    <label for="componentCtaIcon">CTA icon</label>
+                    <select id="componentCtaIcon">
+                      <option value="None">None</option>
+                      <option value="Arrow">Arrow</option>
+                      <option value="Check">Check</option>
+                      <option value="Bolt">Bolt</option>
+                      <option value="Star">Star</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button class="primary" type="submit">Save component</button>
+                <button class="secondary" type="button" id="resetComponentBtn">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section id="products" class="section">
+          <div class="section-header">
+            <div>
+              <h2>Products</h2>
+              <p class="muted">
+                Build product pages and map them to journeys.
+              </p>
+            </div>
+            <button class="primary" id="addProductBtn" type="button">
+              Add product
+            </button>
+          </div>
+
+          <div class="panel">
+            <form id="productForm" class="form-grid">
+              <input type="hidden" id="productId" />
+              <div class="field">
+                <label for="productHeading">Heading</label>
+                <input
+                  id="productHeading"
+                  placeholder="Salary Advance"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="productSubheading">Subheading</label>
+                <input
+                  id="productSubheading"
+                  placeholder="Fast access to earned wages"
+                  required
+                />
+              </div>
+              <div class="field full">
+                <label for="productDescription">Description</label>
+                <textarea
+                  id="productDescription"
+                  rows="3"
+                  placeholder="Summarize key benefits for this loan product."
+                  required
+                ></textarea>
+              </div>
+              <div class="field full">
+                <label for="productFaqs">FAQs</label>
+                <textarea
+                  id="productFaqs"
+                  rows="3"
+                  placeholder="Add FAQs separated by line breaks."
+                  required
+                ></textarea>
+              </div>
+              <div class="field">
+                <label for="productBanner">Marketing banner</label>
+                <input id="productBanner" type="file" accept="image/*" />
+                <p class="helper" id="productBannerHint">
+                  Upload a banner image.
+                </p>
+              </div>
+              <div class="field">
+                <label for="productJourney">Select journey</label>
+                <select id="productJourney"></select>
+              </div>
+              <div class="field">
+                <label for="productCtaText">CTA text</label>
+                <select id="productCtaText">
+                  <option value="Start now">Start now</option>
+                  <option value="Get now">Get now</option>
+                  <option value="Save now">Save now</option>
+                  <option value="Apply">Apply</option>
+                  <option value="Continue">Continue</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="productCtaColor">CTA color</label>
+                <input id="productCtaColor" type="color" value="#0ea5e9" />
+              </div>
+              <div class="field">
+                <label for="productCtaIcon">CTA icon</label>
+                <select id="productCtaIcon">
+                  <option value="None">None</option>
+                  <option value="Arrow">Arrow</option>
+                  <option value="Check">Check</option>
+                  <option value="Bolt">Bolt</option>
+                  <option value="Star">Star</option>
+                </select>
+              </div>
+              <div class="field inline">
+                <label class="checkbox">
+                  <input id="productEnabled" type="checkbox" checked />
+                  <span>Enable product page</span>
+                </label>
+              </div>
+              <div class="actions">
+                <button class="primary" type="submit">Save product</button>
+                <button class="secondary" type="button" id="resetProductBtn">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Product tiles</h3>
+            <div id="productList" class="card-grid"></div>
+          </div>
+        </section>
+
+        <section id="rm-onboarding" class="section">
+          <div class="section-header">
+            <div>
+              <h2>RM onboarding</h2>
+              <p class="muted">
+                Add relationship managers or upload them in bulk.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel">
+            <form id="rmForm" class="form-grid">
+              <input type="hidden" id="rmId" />
+              <div class="field">
+                <label for="rmEmployeeId">Employee ID</label>
+                <input
+                  id="rmEmployeeId"
+                  placeholder="RM-1001"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="rmName">Name</label>
+                <input
+                  id="rmName"
+                  placeholder="Jordan Lee"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="rmEmail">Email</label>
+                <input
+                  id="rmEmail"
+                  type="email"
+                  placeholder="jordan.lee@company.com"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="rmMobile">Mobile number</label>
+                <input
+                  id="rmMobile"
+                  placeholder="+1 202 555 0143"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="rmDepartment">Department</label>
+                <input
+                  id="rmDepartment"
+                  placeholder="Retail lending"
+                />
+              </div>
+              <div class="field inline">
+                <label class="checkbox">
+                  <input id="rmEnabled" type="checkbox" checked />
+                  <span>Enable RM</span>
+                </label>
+              </div>
+              <div class="actions">
+                <button class="primary" type="submit">Save RM</button>
+                <button class="secondary" type="button" id="resetRmBtn">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="rmCsv">Bulk onboard via CSV</label>
+                <input id="rmCsv" type="file" accept=".csv" />
+                <p class="helper">
+                  CSV columns: Employee ID, Name, Email, Mobile, Department.
+                </p>
+              </div>
+              <div class="actions">
+                <button class="secondary" type="button" id="importCsvBtn">
+                  Import CSV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>RM list</h3>
+            <div id="rmList" class="table-wrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
